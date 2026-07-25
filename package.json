@@ -1,0 +1,21 @@
+{
+  "name": "ai-dev-capstone",
+  "version": "1.0.0",
+  "description": "This is the AI-Dev capstone project repo",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Abdulazeez1010/ai-dev-capstone.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Abdulazeez1010/ai-dev-capstone/issues"
+  },
+  "homepage": "https://github.com/Abdulazeez1010/ai-dev-capstone#readme"
+}
