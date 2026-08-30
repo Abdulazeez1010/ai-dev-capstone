@@ -1,21 +1,32 @@
 {
   "name": "ai-dev-capstone",
   "version": "1.0.0",
-  "description": "This is the AI-Dev capstone project repo",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  "private": true,
+  "description": "DigiHealth capstone project repo",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Abdulazeez1010/ai-dev-capstone.git"
   },
-  "keywords": [],
-  "author": "",
   "license": "MIT",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/Abdulazeez1010/ai-dev-capstone/issues"
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
   },
-  "homepage": "https://github.com/Abdulazeez1010/ai-dev-capstone#readme"
+  "dependencies": {
+    "next": "16.3.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.3",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
 }

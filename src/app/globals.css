@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #2C4A6E;
+  --color-primary-tint: #E7EEF3;
+  --color-accent: #C97B4A;
+  --color-ink: #232B33;
+  --color-muted: #7A8791;
+  --color-surface: #F8F7F4;
+  --color-success: #4C7A5E;
+  --color-critical: #B4483A;
+
+  --font-heading: "Lora", serif;
+  --font-body: "Inter", sans-serif;
+}
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
