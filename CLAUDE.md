@@ -33,3 +33,15 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 ```
 
 Common types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`. Use an imperative, present-tense description (`add`, not `added`/`adds`). Breaking changes get a `!` after the type/scope (`feat(api)!: ...`) plus a `BREAKING CHANGE:` footer.
+
+
+
+## FE-03 drill rules
+
+Learned from comparing a vague vs. precise AI prompt for a patient registration form (see WORKFLOW.md). Each rule ties to a specific bug it prevents.
+
+1. **Every prompt for a DigiHealth-facing form must state the target locale (Nigeria) and the specific field list — never leave field selection to the model's default assumptions.** An unscoped prompt produced a US-shaped form with an SSN field and a ZIP code regex that rejected every valid Nigerian postal code while accepting a US one.
+
+2. **If an AI reports it "fixed" an ambiguity by editing a test, verify the underlying component changed too.** One round's AI resolved an ambiguous `getByLabelText` test failure by switching to `getAllByLabelText(...)[index]` — but the two form fields it was disambiguating still shared an identical accessible name in the actual UI, confirmed via the browser's Accessibility inspector.
+
+3. **A generated component isn't done until it's been run standalone in the browser, not just type-checked or unit-tested.** Both drill rounds compiled and passed tests in isolation while failing to render until an entry point (`index.html`/`main.tsx`) was added by hand.
