@@ -3,10 +3,14 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useEffect, useRef, useState } from "react";
+import { EncounterToolResult } from "./EncounterToolResult";
 
-export function PatientChat() {
+export function PatientChat({ referralId }: { referralId: string }) {
   const { messages, sendMessage, status, stop } = useChat({
-    transport: new DefaultChatTransport({ api: "/api/chat" }),
+    transport: new DefaultChatTransport({
+      api: "/api/chat",
+      body: { referralId },
+    }),
   });
 
   const [input, setInput] = useState("");
@@ -67,9 +71,16 @@ export function PatientChat() {
                   : "bg-gray-100 text-[var(--color-ink)]"
               }`}
             >
-              {message.parts.map((part, i) =>
-                part.type === "text" ? <span key={i}>{part.text}</span> : null
-              )}
+              {message.parts.map((part, i) => {
+                if (part.type === "text") {
+                  return <span key={i}>{part.text}</span>;
+                }
+                if (part.type === "tool-getPatientEncounters") {
+                  console.log("RENDERING TOOL PART IN CHAT:", part.state);
+                  return <EncounterToolResult key={i} part={part} />;
+                }
+                return null;
+              })}
             </div>
           </div>
         ))}

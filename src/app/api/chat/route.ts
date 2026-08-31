@@ -1,5 +1,5 @@
 import { streamText, convertToModelMessages, type UIMessage } from "ai";
-import { CHAT_MODEL, PATIENT_QA_SYSTEM_PROMPT } from "@/lib/ai-config";
+import { CHAT_MODEL, PATIENT_QA_SYSTEM_PROMPT, createPatientEncountersTool } from "@/lib/ai-config";
 
 export const maxDuration = 30;
 
@@ -9,7 +9,8 @@ export const maxDuration = 30;
 const MAX_HISTORY_MESSAGES = 10;
 
 export async function POST(req: Request) {
-  const { messages }: { messages: UIMessage[] } = await req.json();
+  const { messages, referralId }: { messages: UIMessage[]; referralId: string } =
+    await req.json();
 
   // groq/compound emits reasoning parts that Groq's API rejects as
   // replayed input — strip everything except text before sending history
@@ -27,6 +28,9 @@ export async function POST(req: Request) {
     model: CHAT_MODEL,
     system: PATIENT_QA_SYSTEM_PROMPT,
     messages: await convertToModelMessages(textOnlyMessages),
+    tools: {
+      getPatientEncounters: createPatientEncountersTool(referralId),
+    },
   });
 
   return result.toUIMessageStreamResponse();

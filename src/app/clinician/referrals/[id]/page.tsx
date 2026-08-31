@@ -25,7 +25,7 @@ export default async function ReferralDetail({
         <h2 className="text-lg font-[family-name:var(--font-lora)] mb-2">
           Ask about this patient
         </h2>
-        <PatientChat />
+        <PatientChat referralId={id} />
       </div>
     </div>
   );
