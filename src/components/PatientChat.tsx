@@ -78,7 +78,7 @@ export function PatientChat({ referralId }: { referralId: string }) {
         {messages.map((message) => (
           <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
             <div className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${message.role === "user" ? "bg-blue-900 text-white" : "bg-gray-100 text-gray-900"}`}>
-              {message.parts.map((part, i) => (part.type === "text" ? <span key={i}>{part.text}</span> : null))}
+              {/* {message.parts.map((part, i) => (part.type === "text" ? <span key={i}>{part.text}</span> : null))} */}
               {message.parts.map((part, i) => {
                 if (part.type === "text") return <span key={i}>{part.text}</span>;
                 if (part.type === "tool-getPatientEncounters") return <EncounterToolResult key={i} part={part} />;

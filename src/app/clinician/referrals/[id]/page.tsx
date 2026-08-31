@@ -8,7 +8,7 @@ export default async function ReferralDetail({
   const { id } = await params;
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-2xl mx-auto space-y-6">
       <h1 className="text-2xl font-[family-name:var(--font-lora)]">
         Referral #{id}
       </h1>
