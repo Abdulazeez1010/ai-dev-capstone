@@ -4,7 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
+@theme static {
   --color-primary: #2C4A6E;
   --color-primary-tint: #E7EEF3;
   --color-accent: #C97B4A;
