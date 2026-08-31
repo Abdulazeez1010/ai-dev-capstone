@@ -3,9 +3,7 @@
 Comparing hand-built `playground/` components (Disclosure, Tabs, Modal) against
 shadcn/ui's `dialog` and `tabs`, both built on Base UI underneath.
 
-## Gap 1: Focus trap and keyboard navigation are entirely absent from shadcn's
-generated source — because they live in the underlying library, not the file
-you can see
+## Gap 1: Focus trap and keyboard navigation are entirely absent from shadcn's generated source 
 
 My `ModalDialog.tsx` hand-writes the focus trap: capturing focus on open,
 querying all focusable elements inside the dialog, and manually cycling
@@ -19,13 +17,9 @@ references at all — that behavior comes from Base UI's `Tabs` primitive.
 
 The practical lesson: shadcn's actual value isn't "pre-built accessible
 components" in the way I assumed going in — it's a styling/composition layer
-over a library (Base UI) that does the accessibility engineering. "Open code
-you can read" is true of the file shadcn drops into your project, but the
-interaction logic that matters most for this assignment's eval criteria
-(keyboard operation, focus trapping) is one level deeper than that file.
+over a library (Base UI) that does the accessibility engineering.
 
-## Gap 2: Portal rendering — a structural difference my version doesn't have
-at all
+## Gap 2: Portal rendering — a structural difference my version doesn't have at all
 
 shadcn's dialog wraps its content in a `DialogPortal` component, which
 renders the dialog's DOM elsewhere in the tree (near `<body>`), not in place
@@ -41,8 +35,7 @@ trapped behind other content. A portal sidesteps this by escaping the parent
 DOM structure entirely. I didn't consider this at all when hand-building the
 modal, since the ARIA Authoring Practices pattern I coded against describes
 the required *roles and keyboard behavior*, not *where in the DOM the markup
-should physically live* — that's a rendering concern separate from the ARIA
-spec.
+should physically live*.
 
 ## Smaller observations
 
