@@ -15,9 +15,8 @@ export default async function ReferralDetail({
 
       {/* Placeholder for the structured summary + raw encounter view — Feature 4 core content, not part of this assignment */}
       <div className="bg-white border border-gray-200 rounded-lg p-4">
-        <p className="text-[var(--color-muted)] text-sm">
-          Patient summary and encounter history will render here (Feature 6
-          summarizer output). Not yet wired up.
+        <p className="text-gray-500 text-sm">
+          Structured patient summary — planned for a future version. Use the chat below to ask about this patient&apos;s recorded history.
         </p>
       </div>
 

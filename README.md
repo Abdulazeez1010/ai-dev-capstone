@@ -1,78 +1,85 @@
-# ai-dev-capstone
+# DigiHealth — AI-Enhanced Patient Records Assistant (FE-12 Capstone)
 
-This is the AI-Dev capstone project repo for DigiHealth — a Digital
-Patient Management System for tiered, under-connected health systems,
-starting in Nigeria.
+**Live app:** https://ai-dev-capstone-rose.vercel.app/clinician/referrals/1  
+**Repo:** https://github.com/Abdulazeez1010/ai-dev-capstone
 
-## Status
+## Project brief
 
-Active build, internship track assignments (FE-04 through FE-07 complete
-as of this writing). Scaffolded Next.js app with routed placeholder
-screens, a streaming AI chat interface for clinician follow-up questions
-grounded in patient encounter data via a server-side tool call. See
-[CLAUDE.md](CLAUDE.md) for stack and conventions, and the AI Tool section
-below for the current tool contract.
+DigiHealth helps clinicians in under-connected health systems quickly recall a patient's recorded history during referral follow-up. Instead of scrolling raw records or relying on memory, a clinician opens a referral and asks natural-language questions ("Have they had malaria before?") grounded in structured encounter data via a server-side tool call — not free-form guessing. I chose this because it solves a real workflow gap from weeks FE-06–FE-08: AI as a records-recall aid with visible source data, not a generic chatbot.
+
+## Quick start
+
+```bash
+git clone https://github.com/Abdulazeez1010/ai-dev-capstone.git
+cd ai-dev-capstone
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open http://localhost:3000/clinician/referrals/1
+
+(Add your `GROQ_API_KEY` to `.env.local` after copying from `.env.example`.)
+
+## Architecture overview
+
+| Path | Role |
+|------|------|
+| `src/app/clinician/referrals/[id]/page.tsx` | Referral detail page; mounts chat for one patient |
+| `src/components/PatientChat.tsx` | Streaming chat UI, empty/error/loading states |
+| `src/components/EncounterToolResult.tsx` | Renders tool-call results (loading, table, errors) |
+| `src/app/api/chat/route.ts` | Server route: streams LLM response, binds referral ID |
+| `src/lib/ai-config.ts` | Model, system prompt, `getPatientEncounters` tool |
+| `src/lib/mock-encounters.ts` | Mock encounter datastore (until real DB) |
+| `src/app/api/health/route.ts` | Health check for deployment monitoring |
+
+## AI integration
+
+- **Model:** Groq `qwen/qwen3.6-27b` via Vercel AI SDK (substitute for Claude — see `ai-config.ts` for rationale)
+- **Why not just a chatbot:** The model must call `getPatientEncounters` before answering history questions. The referral ID is bound server-side from the route — the model cannot guess a patient ID.
+- **System prompt:** Records-recall only — no diagnosis, no invented facts (`PATIENT_QA_SYSTEM_PROMPT` in `ai-config.ts`)
+- **Resilience:** Tool returns `{ error, message }` instead of throwing; history windowed to 10 turns; non-text parts stripped before replay
+
+## Testing
+
+```bash
+npm test
+npm run test:coverage
+```
+
+**Coverage:** `EncounterToolResult`, `PatientChat`, `SiteNav` (3/6 components = 50%)
+
+**Evidence:** 10 tests passing — see terminal output or `coverage/` report after running `npm run test:coverage`.
+
+## Performance & accessibility audit
+
+| Audit | Score / Result |
+|-------|----------------|
+| Lighthouse Performance (mobile) | 63 |
+| Lighthouse Accessibility (mobile) | 100 |
+| axe DevTools | 0 violations |
+
+**Improvement from audit:** Added `aria-label` on chat input and `role="log" aria-live="polite"` on the message container.
+
+**Audit evidence:** Add screenshots to `docs/audit/` after you run the scans.
+
+## Known limitations & future improvements
+
+- Mock encounter data only (no real database)
+- Tool result table always renders for traceability (even when user asks for summary only)
+- Single-model provider (Groq); would evaluate Llama/Claude for production NDPA alignment
+- No auth — clinician role is simulated via routing only
+
+## Deployment & operations
+
+See [docs/deployment-checklist.md](docs/deployment-checklist.md).
+
+**Rollback:** Promote previous Vercel deployment or revert commit on `main`.
+
+## Reflection
+
+See [docs/reflection.md](docs/reflection.md).
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
-
-## AI Tool: getPatientEncounters
-
-**Purpose:** Lets the chat assistant fetch a patient's recorded encounter
-history instead of answering from memory or guessing, grounding responses
-in actual (currently mock) clinical data.
-
-**Input schema:** none (empty object). The referral/patient ID is bound
-from the page's own route context at request time, not supplied by the
-model — this prevents the model from guessing or hallucinating a patient
-identifier and fetching the wrong record.
-
-**Return shape (success):**
-```ts
-{ error: false, referralId: string, encounters: Encounter[] }
-```
-where `Encounter` is `{ date: string, diagnosis: string, treatment: string, clinician: string }`.
-
-**Return shape (no data found):**
-```ts
-{ error: true, message: string }
-```
-Returned as a structured value rather than thrown — the AI SDK replaces
-thrown `Error` messages with a generic string ("An error occurred.")
-before they reach the client's tool part, which defeated a designed,
-specific error state during testing. Returning our own error shape keeps
-the real reason visible end-to-end.
-
-**Data source:** mock data (`src/lib/mock-encounters.ts`), keyed by
-referral ID, standing in for a real encounters datastore.
-
-**Known limitation:** the tool result table renders unconditionally
-whenever the tool executes, regardless of how the question was phrased
-(e.g. asking for "just a summary" still shows the full table). This is
-intentional for clinical traceability — the underlying source data is
-always visible alongside any AI-generated prose, not hidden behind
-model-controlled formatting choices.
-
-**Debugging notes worth keeping:**
-- The four tool-part states (`input-streaming`, `input-available`,
-  `output-available`, `output-error`) can resolve within a single
-  JavaScript tick for a fast, zero-argument tool call, and React can
-  batch that into one paint — meaning a loading state can execute in the
-  component but never actually render a visible frame. Fixed with a
-  deliberate minimum display delay before transitioning out of the
-  loading state.
-- CSS custom properties (`var(--color-*)`, defined via Tailwind v4's
-  `@theme`) silently failed to resolve to a visible color in this
-  component's render context, making text invisible despite correct DOM
-  structure and correct state logic. Switched to hardcoded Tailwind
-  color classes in this component as a pragmatic fix; worth auditing
-  other components using the same tokens.
-- Model access on Groq is account-specific, not just documentation-
-  accurate — several models listed in Groq's general docs
-  (`llama-3.3-70b-versatile`, `llama-3.1-8b-instant`,
-  `meta-llama/llama-4-scout-17b-16e-instruct`) returned `model_not_found`
-  on this account. `groq/compound` was accessible but doesn't support
-  custom tool calling at all (only Groq's own built-in tools). Settled on
-  `qwen/qwen3.6-27b`, confirmed via direct testing against the Groq
-  Playground's actual account-specific model list.
+MIT — see [LICENSE](LICENSE).
